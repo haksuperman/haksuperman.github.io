@@ -3,7 +3,7 @@ title: "OCI DBCS NNE(Native Network Encryption) 강제 설정 완화 및 검증"
 date: "2026-11-29T21:00:00+09:00"
 draft: false
 collection: docs
-docCategory: issue-troubleshooting
+docCategory: guide-lab
 tags: ["OCI", "Oracle Database", "DBCS", "NNE"]
 ---
 
