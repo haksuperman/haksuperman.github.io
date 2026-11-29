@@ -557,3 +557,49 @@ main#content:has(.home-notebook) {
   margin-bottom: 1rem;
 }
 .dark .content-draft-notice { color: #fbbf24; }
+
+/* Only the Series learning list uses shared title and description rows. */
+.series-learning-cards > .hextra-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(250px, calc((100% - 2rem) / var(--hextra-cards-grid-cols)))), 1fr));
+}
+
+.series-learning-cards .hextra-card > .hx\:mt-auto {
+  margin-top: 0;
+}
+
+.series-learning-cards .hextra-card-icon {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.series-learning-cards .hextra-card-icon > svg {
+  flex-shrink: 0;
+}
+
+.series-learning-cards .hextra-card-subtitle {
+  display: block;
+  overflow: visible;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .series-learning-cards .hextra-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+
+  .series-learning-cards .hextra-card > .hx\:mt-auto {
+    display: contents;
+  }
+
+  .series-learning-cards .hextra-card-icon {
+    grid-row: 1;
+    align-self: start;
+  }
+
+  .series-learning-cards .hextra-card-subtitle {
+    grid-row: 2;
+    align-self: start;
+  }
+}

@@ -5,4 +5,10 @@
   {{- $card := partial "shortcodes/card" (dict "page" $page "link" (printf "/%s/%s/" $collection .id) "title" .title "subtitle" (.subtitle | default .description) "icon" (.icon | default "book-open")) -}}
   {{- $cards = printf "%s%s" $cards $card -}}
 {{- end -}}
-{{- partial "shortcodes/cards" (dict "cols" 3 "content" ($cards | safeHTML)) -}}
+{{- if eq $collection "series" -}}
+<div class="series-learning-cards">
+  {{- partial "shortcodes/cards" (dict "cols" 3 "content" ($cards | safeHTML)) -}}
+</div>
+{{- else -}}
+  {{- partial "shortcodes/cards" (dict "cols" 3 "content" ($cards | safeHTML)) -}}
+{{- end -}}
