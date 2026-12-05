@@ -13,7 +13,7 @@ OCI Object Storage를 정적 파일 저장소로 활용하고, OCI API Gateway�
 
 **구축 범위:** HTML, CSS, JavaScript 및 이미지 등 정적 파일을 Public API Gateway의 HTTPS URL로 제공한다. 서버 측 실행 코드나 동적 웹 서버 구축은 포함하지 않는다.
 
-> [!NOTE] INFO · Gateway 구성 방식
+> [!NOTE] Gateway 구성 방식
 > API Gateway는 서비스의 진입점으로 사용하며, 운영 목적에 따라 Gateway, Deployment, Route를 분리하여 구성할 수 있다.
 >
 > | 운영 유형 | 구성 방식 | 예시 |
@@ -229,7 +229,7 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 
 ![image.png](figure-09.png)
 
-> [!IMPORTANT] IMPORTANT · PAR 접근 링크 보호
+> [!IMPORTANT] PAR 접근 링크 보호
 > **PAR 토큰은 Bearer Secret처럼 취급한다.** API Gateway에 인증을 구성해도 PAR 원본 URL이 유출되면 해당 권한으로 Object Storage에 직접 접근할 수 있다. 만료 전 신규 PAR 발급 → Gateway Backend 교체 → 재검증 → 기존 PAR 폐기 순서를 준비한다.
 
 ## 5. API Gateway 네트워크 준비 및 Gateway 생성
@@ -252,7 +252,7 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 | **NAT Gateway (NGW)** | **Private Subnet에서 시작한 인터넷 송신** | 외부 신규 연결을 받지 못함 | 공개 Object Storage Endpoint 접근 가능 |
 | **Service Gateway (SGW)** | **지원되는 OCI 서비스로 사설 접근** | 외부 인터넷 진입을 제공하지 않음 | Object Storage 서비스 CIDR로 접근 가능 |
 
-> [!WARNING] WARNING · Service Gateway는 인터넷 진입 경로가 아님
+> [!WARNING] Service Gateway는 인터넷 진입 경로가 아님
 > **SGW만으로는 인터넷 사용자가 API Gateway에 접속할 수 없다.**
 >
 > 공개 정적 웹사이트의 **Public API Gateway**에 외부에서 접속하려면 Public Subnet 및 IGW 진입 경로와 Ingress TCP 443이 필요하다.
@@ -270,7 +270,7 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 | **IGW + Object Storage 전용 SGW** | 가능 | 사용자 진입은 IGW, Bucket Backend는 SGW |
 | **IGW + All Services SGW** | **동일 Route Table에서 불가** | Oracle가 비대칭 라우팅 가능성으로 제한 |
 
-> [!WARNING] WARNING · Public Subnet의 IGW·SGW 조합
+> [!WARNING] Public Subnet의 IGW·SGW 조합
 > **Public Subnet에서 IGW와 SGW를 함께 사용하려면:**
 > `0.0.0.0/0 → IGW`와 `All <region> Services → SGW` 조합은 OCI Console/API에서 지원되지 않는다. 반면 **`OCI <region> Object Storage → SGW`** 전용 서비스 라우트는 IGW와 함께 사용할 수 있다. SGW 설정에서도 Object Storage 서비스를 허용해야 한다.
 
@@ -285,7 +285,7 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 | **NGW + All Services SGW** | **가능** | OCI 서비스는 SGW, 일반 인터넷은 NGW |
 | **NGW + Object Storage 전용 SGW** | 가능 | Bucket 목적지만 SGW 경유 |
 
-> [!NOTE] INFO · Private Subnet의 인터넷 송신
+> [!NOTE] Private Subnet의 인터넷 송신
 > **Private Subnet은 IGW를 직접 인터넷 송신 경로로 사용하지 않는다.** 인터넷 송신에는 NGW, OCI 서비스에는 SGW를 사용한다. **NGW + All Services SGW를 함께 설정할 수 있다.** 다만 SGW만으로 Object Storage에 접근하는 경우에는 NGW가 필수가 아니다.
 
 ### 5.5 API Gateway 생성
@@ -322,7 +322,7 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 
     ![image.png](figure-15.png)
 
-    > [!IMPORTANT] IMPORTANT · 루트 Path Prefix 제약
+    > [!IMPORTANT] 루트 Path Prefix 제약
     > **Path Prefix: `/` 설정 시 제약사항**
     >
     > Path Prefix를 `/`로 지정하면 해당 API Gateway에는 하나의 Deployment만 생성할 수 있다. 이미 다른 Deployment가 존재하면 루트 Prefix의 Deployment를 생성할 수 없다.
@@ -344,7 +344,7 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 
     ![image.png](figure-16.png)
 
-    > [!WARNING] WARNING · 로그 수집 설정과 PAR 노출
+    > [!WARNING] 로그 수집 설정과 PAR 노출
     > **참고:**
     >
     > Logging Policy에서 로그 수준을 정하는 것과 실제 로그 수집을 활성화하는 것은 구분된다. 필요하면 Deployment 생성 후 **Logs**에서 Execution/Access Log를 활성화하고, 로그에 PAR 토큰이 노출되지 않도록 확인한다.
@@ -415,7 +415,7 @@ HTML·CSS·JS·SVG 등 정적 파일 요청을 처리하는 Route를 등록한�
 
 2. **Next → Review → Create**를 선택하여 API Deployment를 생성하고, 상태가 **Active**인지 확인한다. 배포 후 루트 경로가 우선 선택되는지와 정적 자산 요청이 정상 처리되는지 검증한다.
 
-> [!NOTE] INFO · Single Backend와 Multiple Backends 비교
+> [!NOTE] Single Backend와 Multiple Backends 비교
 > **Single Backend와 Multiple Backends — 언제 사용하는가?**
 >
 > | 구분 | Single Backend | Multiple Backends |
@@ -442,7 +442,7 @@ HTML·CSS·JS·SVG 등 정적 파일 요청을 처리하는 Route를 등록한�
 | `/assets/js/app.js` | `assets/js/app.js` | `GET /{req*}` |
 | `/assets/images/logo.svg` | `assets/images/logo.svg` | `GET /{req*}` |
 
-> [!NOTE] INFO · 객체 이름 기준
+> [!NOTE] 객체 이름 기준
 > Object 이름은 `dist/` 아래의 상대 경로와 일치해야 하며, `dist/` 자체는 Object 이름에 포함하지 않는다. 다음 장에서 위 경로별 접근 및 응답을 검증한다.
 
 ## 8. 배포된 정적 웹사이트 검증
@@ -475,7 +475,7 @@ curl -sS -o /dev/null -w 'JS : %{http_code} %{content_type}\n' "${BASE}assets/js
 
 ## 9. 장애 발생 시 확인 순서
 
-> [!CAUTION] ERROR · HTTP 502/504
+> [!CAUTION] HTTP 502/504
 > Backend 연결 오류가 발생하면 Gateway의 Egress TCP 443과 목적지 라우팅, DNS·TLS를 확인한 뒤 PAR 직접 GET 결과와 비교한다.
 
 | 증상 | 순서대로 점검 |
