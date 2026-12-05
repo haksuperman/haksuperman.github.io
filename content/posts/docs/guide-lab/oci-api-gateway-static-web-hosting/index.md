@@ -13,22 +13,18 @@ OCI Object Storage를 정적 파일 저장소로 활용하고, OCI API Gateway�
 
 **구축 범위:** HTML, CSS, JavaScript 및 이미지 등 정적 파일을 Public API Gateway의 HTTPS URL로 제공한다. 서버 측 실행 코드나 동적 웹 서버 구축은 포함하지 않는다.
 
-<aside>
-💡
-
-API Gateway는 서비스의 진입점으로 사용하며, 운영 목적에 따라 Gateway, Deployment, Route를 분리하여 구성할 수 있다.
-
-| 운영 유형 | 구성 방식 | 예시 |
-| --- | --- | --- |
-| 정적 웹사이트 전용 | Gateway 1개, Deployment 1개 | `/` → Object Storage |
-| 하나의 웹 애플리케이션 | 동일 Gateway의 Deployment 안에 여러 Route 구성 | `/`, `/api/login`, `/api/users` |
-| 여러 서비스를 제공하는 공용 Gateway | 서비스별 Deployment 및 Path Prefix 분리 | `/portal`, `/orders`, `/products` |
-| 독립적인 운영·보안 영역 | Gateway 분리 고려 | 웹사이트와 업무 API, Public과 Private, 개발과 운영 환경 |
-
-**본 가이드에서는 정적 웹사이트 전용 Public API Gateway**를 구성한다.
-방문자가 Gateway 도메인의 루트(`/`)로 접속하도록 Deployment의 Path Prefix를 `/`로 지정한다. 동일 Gateway에서 여러 Deployment를 운영하려는 경우에는 서비스별 Prefix를 별도로 설계한다.
-
-</aside>
+> [!NOTE] INFO · Gateway 구성 방식
+> API Gateway는 서비스의 진입점으로 사용하며, 운영 목적에 따라 Gateway, Deployment, Route를 분리하여 구성할 수 있다.
+>
+> | 운영 유형 | 구성 방식 | 예시 |
+> | --- | --- | --- |
+> | 정적 웹사이트 전용 | Gateway 1개, Deployment 1개 | `/` → Object Storage |
+> | 하나의 웹 애플리케이션 | 동일 Gateway의 Deployment 안에 여러 Route 구성 | `/`, `/api/login`, `/api/users` |
+> | 여러 서비스를 제공하는 공용 Gateway | 서비스별 Deployment 및 Path Prefix 분리 | `/portal`, `/orders`, `/products` |
+> | 독립적인 운영·보안 영역 | Gateway 분리 고려 | 웹사이트와 업무 API, Public과 Private, 개발과 운영 환경 |
+>
+> **본 가이드에서는 정적 웹사이트 전용 Public API Gateway**를 구성한다.
+> 방문자가 Gateway 도메인의 루트(`/`)로 접속하도록 Deployment의 Path Prefix를 `/`로 지정한다. 동일 Gateway에서 여러 Deployment를 운영하려는 경우에는 서비스별 Prefix를 별도로 설계한다.
 
 **구성 흐름**
 
@@ -233,12 +229,8 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 
 ![image.png](figure-09.png)
 
-<aside>
-🔐
-
-**PAR 토큰은 Bearer Secret처럼 취급한다.** API Gateway에 인증을 구성해도 PAR 원본 URL이 유출되면 해당 권한으로 Object Storage에 직접 접근할 수 있다. 만료 전 신규 PAR 발급 → Gateway Backend 교체 → 재검증 → 기존 PAR 폐기 순서를 준비한다.
-
-</aside>
+> [!IMPORTANT] IMPORTANT · PAR 접근 링크 보호
+> **PAR 토큰은 Bearer Secret처럼 취급한다.** API Gateway에 인증을 구성해도 PAR 원본 URL이 유출되면 해당 권한으로 Object Storage에 직접 접근할 수 있다. 만료 전 신규 PAR 발급 → Gateway Backend 교체 → 재검증 → 기존 PAR 폐기 순서를 준비한다.
 
 ## 5. API Gateway 네트워크 준비 및 Gateway 생성
 
@@ -260,16 +252,12 @@ curl -i '<PAR_OBJECT_PREFIX>assets/js/app.js'
 | **NAT Gateway (NGW)** | **Private Subnet에서 시작한 인터넷 송신** | 외부 신규 연결을 받지 못함 | 공개 Object Storage Endpoint 접근 가능 |
 | **Service Gateway (SGW)** | **지원되는 OCI 서비스로 사설 접근** | 외부 인터넷 진입을 제공하지 않음 | Object Storage 서비스 CIDR로 접근 가능 |
 
-<aside>
-⚠️
-
-**SGW만으로는 인터넷 사용자가 API Gateway에 접속할 수 없다.**
-
-공개 정적 웹사이트의 **Public API Gateway**에 외부에서 접속하려면 Public Subnet 및 IGW 진입 경로와 Ingress TCP 443이 필요하다.
-
-SGW는 **API Gateway → Object Storage Backend** 방향이며, NGW는 사설 리소스의 **아웃바운드 전용** 경로다. PAR은 접근 권한, 네트워크 Gateway는 통신 경로다.
-
-</aside>
+> [!WARNING] WARNING · Service Gateway는 인터넷 진입 경로가 아님
+> **SGW만으로는 인터넷 사용자가 API Gateway에 접속할 수 없다.**
+>
+> 공개 정적 웹사이트의 **Public API Gateway**에 외부에서 접속하려면 Public Subnet 및 IGW 진입 경로와 Ingress TCP 443이 필요하다.
+>
+> SGW는 **API Gateway → Object Storage Backend** 방향이며, NGW는 사설 리소스의 **아웃바운드 전용** 경로다. PAR은 접근 권한, 네트워크 Gateway는 통신 경로다.
 
 ### 5.3 Public Subnet의 라우팅
 
@@ -282,13 +270,9 @@ SGW는 **API Gateway → Object Storage Backend** 방향이며, NGW는 사설 �
 | **IGW + Object Storage 전용 SGW** | 가능 | 사용자 진입은 IGW, Bucket Backend는 SGW |
 | **IGW + All Services SGW** | **동일 Route Table에서 불가** | Oracle가 비대칭 라우팅 가능성으로 제한 |
 
-<aside>
-⚠️
-
-**Public Subnet에서 IGW와 SGW를 함께 사용하려면:**
-`0.0.0.0/0 → IGW`와 `All <region> Services → SGW` 조합은 OCI Console/API에서 지원되지 않는다. 반면 **`OCI <region> Object Storage → SGW`** 전용 서비스 라우트는 IGW와 함께 사용할 수 있다. SGW 설정에서도 Object Storage 서비스를 허용해야 한다.
-
-</aside>
+> [!WARNING] WARNING · Public Subnet의 IGW·SGW 조합
+> **Public Subnet에서 IGW와 SGW를 함께 사용하려면:**
+> `0.0.0.0/0 → IGW`와 `All <region> Services → SGW` 조합은 OCI Console/API에서 지원되지 않는다. 반면 **`OCI <region> Object Storage → SGW`** 전용 서비스 라우트는 IGW와 함께 사용할 수 있다. SGW 설정에서도 Object Storage 서비스를 허용해야 한다.
 
 ### 5.4 Private Subnet의 라우팅
 
@@ -301,12 +285,8 @@ SGW는 **API Gateway → Object Storage Backend** 방향이며, NGW는 사설 �
 | **NGW + All Services SGW** | **가능** | OCI 서비스는 SGW, 일반 인터넷은 NGW |
 | **NGW + Object Storage 전용 SGW** | 가능 | Bucket 목적지만 SGW 경유 |
 
-<aside>
-💡
-
-**Private Subnet은 IGW를 직접 인터넷 송신 경로로 사용하지 않는다.** 인터넷 송신에는 NGW, OCI 서비스에는 SGW를 사용한다. **NGW + All Services SGW를 함께 설정할 수 있다.** 다만 SGW만으로 Object Storage에 접근하는 경우에는 NGW가 필수가 아니다.
-
-</aside>
+> [!NOTE] INFO · Private Subnet의 인터넷 송신
+> **Private Subnet은 IGW를 직접 인터넷 송신 경로로 사용하지 않는다.** 인터넷 송신에는 NGW, OCI 서비스에는 SGW를 사용한다. **NGW + All Services SGW를 함께 설정할 수 있다.** 다만 SGW만으로 Object Storage에 접근하는 경우에는 NGW가 필수가 아니다.
 
 ### 5.5 API Gateway 생성
 
@@ -342,19 +322,15 @@ SGW는 **API Gateway → Object Storage Backend** 방향이며, NGW는 사설 �
 
     ![image.png](figure-15.png)
 
-    <aside>
-    ⚠️
-
-    **Path Prefix: `/` 설정 시 제약사항**
-
-    Path Prefix를 `/`로 지정하면 해당 API Gateway에는 하나의 Deployment만 생성할 수 있다. 이미 다른 Deployment가 존재하면 루트 Prefix의 Deployment를 생성할 수 없다.
-
-    - **별도 Deployment:** 기존 Deployment의 Path Prefix가 `/`라면 별도의 `/login` Deployment를 동일 Gateway에 생성할 수 없다. 여러 Deployment가 필요하면 `/staticweb`, `/login`과 같이 서로 다른 Prefix로 구성한다. 기존 Deployment의 Prefix는 직접 변경할 수 없으므로 재생성하거나 별도 API Gateway를 사용한다.
-    - **동일 Deployment 내 Route:** Path Prefix가 `/`인 기존 Deployment에 `/`, `/{req*}`, `/login` 등의 Route를 추가하고 각 Route의 Backend를 설정하는 것은 가능하다.
-
-    즉, **제한되는 것은 Deployment 개수이며 Route 개수가 아니다.**
-
-    </aside>
+    > [!IMPORTANT] IMPORTANT · 루트 Path Prefix 제약
+    > **Path Prefix: `/` 설정 시 제약사항**
+    >
+    > Path Prefix를 `/`로 지정하면 해당 API Gateway에는 하나의 Deployment만 생성할 수 있다. 이미 다른 Deployment가 존재하면 루트 Prefix의 Deployment를 생성할 수 없다.
+    >
+    > - **별도 Deployment:** 기존 Deployment의 Path Prefix가 `/`라면 별도의 `/login` Deployment를 동일 Gateway에 생성할 수 없다. 여러 Deployment가 필요하면 `/staticweb`, `/login`과 같이 서로 다른 Prefix로 구성한다. 기존 Deployment의 Prefix는 직접 변경할 수 없으므로 재생성하거나 별도 API Gateway를 사용한다.
+    > - **동일 Deployment 내 Route:** Path Prefix가 `/`인 기존 Deployment에 `/`, `/{req*}`, `/login` 등의 Route를 추가하고 각 Route의 Backend를 설정하는 것은 가능하다.
+    >
+    > 즉, **제한되는 것은 Deployment 개수이며 Route 개수가 아니다.**
 
 3. 한 Gateway Origin에서 HTML/CSS/JS를 제공하는 경우에는 기본적으로 별도의 CORS 설정이 필요하지 않다. 다른 Origin으로 요청하는 서비스가 있다면 별도 확인한다.
 4. **API Logging Policies → Execution Log Level**은 **Information**으로 선택한다.
@@ -368,14 +344,10 @@ SGW는 **API Gateway → Object Storage Backend** 방향이며, NGW는 사설 �
 
     ![image.png](figure-16.png)
 
-    <aside>
-    ⚠️
-
-    **참고:**
-
-    Logging Policy에서 로그 수준을 정하는 것과 실제 로그 수집을 활성화하는 것은 구분된다. 필요하면 Deployment 생성 후 **Logs**에서 Execution/Access Log를 활성화하고, 로그에 PAR 토큰이 노출되지 않도록 확인한다.
-
-    </aside>
+    > [!WARNING] WARNING · 로그 수집 설정과 PAR 노출
+    > **참고:**
+    >
+    > Logging Policy에서 로그 수준을 정하는 것과 실제 로그 수집을 활성화하는 것은 구분된다. 필요하면 Deployment 생성 후 **Logs**에서 Execution/Access Log를 활성화하고, 로그에 PAR 토큰이 노출되지 않도록 확인한다.
 
 
 ### 6.2. Authentication
@@ -443,23 +415,19 @@ HTML·CSS·JS·SVG 등 정적 파일 요청을 처리하는 Route를 등록한�
 
 2. **Next → Review → Create**를 선택하여 API Deployment를 생성하고, 상태가 **Active**인지 확인한다. 배포 후 루트 경로가 우선 선택되는지와 정적 자산 요청이 정상 처리되는지 검증한다.
 
-<aside>
-💡
-
-**Single Backend와 Multiple Backends — 언제 사용하는가?**
-
-| 구분 | Single Backend | Multiple Backends |
-| --- | --- | --- |
-| 적합한 경우 | 동일 Bucket·PAR로 모든 정적 파일을 제공 | 요청 조건에 따라 다른 Backend 또는 응답을 선택 |
-| 구성 예시 | `/assets/css/style.css`, `/assets/js/app.js`를 동일 Bucket으로 전달 | HTML은 Bucket A, 이미지는 Bucket B로 전달 |
-| 요청 분기 | 단일 Backend URL에 경로 변수를 치환 | Path, Header, Query 등의 조건으로 Backend 선택 |
-| 추가 활용 | 확장자에 관계없이 새 정적 파일 제공 | 특정 경로에 Functions 연결, SPA 경로만 `index.html`로 Fallback, 허용된 파일 패턴만 전달 |
-
-**이번 가이드에서는 Single Backend를 권장한다.** 동일 Bucket과 동일 PAR URL을 사용하므로 파일 확장자별로 같은 URL을 반복 등록할 이유가 없다. Multiple Backends는 요청별로 서로 다른 서비스·Bucket·응답 또는 정책을 적용할 필요가 있는 경우에 사용한다. SPA Fallback을 설정할 경우 누락된 JS/CSS까지 HTML로 반환하지 않도록 분기 조건을 설계한다.
-
-Oracle의 정적 웹 호스팅 튜토리얼에서는 Multiple Backends를 사용하지만, [Context Variables](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaycontextvariables.htm) 공식 문서에 따라 Single HTTP Backend URL에서도 경로 변수 치환이 가능하다. 실제 PAR과의 결합은 배포 후 검증한다.
-
-</aside>
+> [!NOTE] INFO · Single Backend와 Multiple Backends 비교
+> **Single Backend와 Multiple Backends — 언제 사용하는가?**
+>
+> | 구분 | Single Backend | Multiple Backends |
+> | --- | --- | --- |
+> | 적합한 경우 | 동일 Bucket·PAR로 모든 정적 파일을 제공 | 요청 조건에 따라 다른 Backend 또는 응답을 선택 |
+> | 구성 예시 | `/assets/css/style.css`, `/assets/js/app.js`를 동일 Bucket으로 전달 | HTML은 Bucket A, 이미지는 Bucket B로 전달 |
+> | 요청 분기 | 단일 Backend URL에 경로 변수를 치환 | Path, Header, Query 등의 조건으로 Backend 선택 |
+> | 추가 활용 | 확장자에 관계없이 새 정적 파일 제공 | 특정 경로에 Functions 연결, SPA 경로만 `index.html`로 Fallback, 허용된 파일 패턴만 전달 |
+>
+> **이번 가이드에서는 Single Backend를 권장한다.** 동일 Bucket과 동일 PAR URL을 사용하므로 파일 확장자별로 같은 URL을 반복 등록할 이유가 없다. Multiple Backends는 요청별로 서로 다른 서비스·Bucket·응답 또는 정책을 적용할 필요가 있는 경우에 사용한다. SPA Fallback을 설정할 경우 누락된 JS/CSS까지 HTML로 반환하지 않도록 분기 조건을 설계한다.
+>
+> Oracle의 정적 웹 호스팅 튜토리얼에서는 Multiple Backends를 사용하지만, [Context Variables](https://docs.oracle.com/en-us/iaas/Content/APIGateway/Tasks/apigatewaycontextvariables.htm) 공식 문서에 따라 Single HTTP Backend URL에서도 경로 변수 치환이 가능하다. 실제 PAR과의 결합은 배포 후 검증한다.
 
 ## 7. 요청 경로와 Object Storage 객체 매핑
 
@@ -474,8 +442,8 @@ Oracle의 정적 웹 호스팅 튜토리얼에서는 Multiple Backends를 사용
 | `/assets/js/app.js` | `assets/js/app.js` | `GET /{req*}` |
 | `/assets/images/logo.svg` | `assets/images/logo.svg` | `GET /{req*}` |
 
+> [!NOTE] INFO · 객체 이름 기준
 > Object 이름은 `dist/` 아래의 상대 경로와 일치해야 하며, `dist/` 자체는 Object 이름에 포함하지 않는다. 다음 장에서 위 경로별 접근 및 응답을 검증한다.
->
 
 ## 8. 배포된 정적 웹사이트 검증
 
@@ -506,6 +474,9 @@ curl -sS -o /dev/null -w 'JS : %{http_code} %{content_type}\n' "${BASE}assets/js
 
 
 ## 9. 장애 발생 시 확인 순서
+
+> [!CAUTION] ERROR · HTTP 502/504
+> Backend 연결 오류가 발생하면 Gateway의 Egress TCP 443과 목적지 라우팅, DNS·TLS를 확인한 뒤 PAR 직접 GET 결과와 비교한다.
 
 | 증상 | 순서대로 점검 |
 | --- | --- |
