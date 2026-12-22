@@ -1,6 +1,6 @@
 ---
 title: 테스트 환경을 자동으로 구성하는 도구
-linkTitle: 01. 테스트 환경을 자동으로 구성하는 도구
+linkTitle: 1.1. 테스트 환경을 자동으로 구성하는 도구
 date: '2026-12-22T20:24:37+09:00'
 draft: false
 collection: series
