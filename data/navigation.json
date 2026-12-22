@@ -137,6 +137,11 @@
       "id": "hermes-agent",
       "title": "Mac mini에 Hermes Agent 구축하기",
       "description": ""
+    },
+    {
+      "id": "kubernetes-docker-for-developers",
+      "title": "요즘 개발자를 위한 쿠버네티스/도커",
+      "description": ""
     }
   ]
 }
