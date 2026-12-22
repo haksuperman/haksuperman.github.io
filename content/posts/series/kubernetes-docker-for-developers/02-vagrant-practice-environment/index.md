@@ -1,6 +1,6 @@
 ---
 title: 베이그런트로 실습 환경 구축하기
-linkTitle: 02. 베이그런트로 실습 환경 구축하기
+linkTitle: 1.2. 베이그런트로 실습 환경 구축하기
 date: '2026-12-22T20:32:18+09:00'
 draft: false
 collection: series

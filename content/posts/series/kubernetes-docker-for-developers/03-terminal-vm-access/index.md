@@ -1,6 +1,6 @@
 ---
 title: 터미널 프로그램으로 가상 머신 접속하기
-linkTitle: 03. 터미널 프로그램으로 가상 머신 접속하기
+linkTitle: 1.3. 터미널 프로그램으로 가상 머신 접속하기
 date: '2026-12-22T20:34:10+09:00'
 draft: false
 collection: series
