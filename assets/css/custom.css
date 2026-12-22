@@ -62,6 +62,11 @@ body:has(.documentation-layout) {
   word-break: keep-all;
 }
 
+/* Let long unbroken words in titles wrap instead of widening the page on mobile. */
+.documentation-layout h1 {
+  overflow-wrap: anywhere;
+}
+
 .compact-toc {
   border-block: 1px solid rgba(148, 163, 184, 0.25);
   margin: 1.25rem 0 2rem;
