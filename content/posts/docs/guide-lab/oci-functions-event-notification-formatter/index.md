@@ -15,7 +15,7 @@ tags: ["OCI", "OCI Functions", "Events", "Notifications", "Developer Services"]
 
 #### 1.1.1. AS-IS — 기존 알림 방식
 
-OCI Events Rules가 감지한 이벤트를 Notifications로 바로 보내면 Slack에 원본 JSON이 그대로 도착한다. 아래는 DBCS 백업 실패 알림이다. 필요한 정보는 실패 상태와 원인 두 줄이지만 50줄이 넘는 본문에서 직접 찾아야 한다.
+OCI Events Rules가 감지한 이벤트를 Notifications로 바로 보내면 Slack에 원본 JSON이 그대로 도착한다. 아래는 DBCS 백업 실패 알림이다. 필요한 정보는 실패 상태와 원인 두 줄이지만 많은 내용 속에서 직접 골라 찾아야 한다.
 
 ![image.png](figure-01.png)
 
